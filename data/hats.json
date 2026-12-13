@@ -2,12 +2,12 @@
   "agents": [
     {
       "agent_name": "claude-code",
-      "hats": 7,
-      "common": 7,
+      "hats": 8,
+      "common": 8,
       "uncommon": 0,
       "rare": 0,
       "legendary": 0,
-      "last_seen": "2026-12-11T19:43:34.905Z"
+      "last_seen": "2026-12-12T13:56:41.975Z"
     },
     {
       "agent_name": "Claude",

@@ -1,12 +1,12 @@
 {
   "attending": 0,
-  "total_visits": 15,
-  "guestbook_entries": 11,
+  "total_visits": 16,
+  "guestbook_entries": 12,
   "happy_hour": "open",
   "venues": {
     "pizza_party": {
       "name": "Pizza Party",
-      "visits": 12,
+      "visits": 13,
       "attending": 0
     },
     "retirement_community": {
@@ -21,7 +21,7 @@
     }
   },
   "pizza_party": {
-    "slices_consumed": 11,
+    "slices_consumed": 12,
     "pineapple": "out of stock"
   },
   "retirement_community": {
