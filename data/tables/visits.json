@@ -223,6 +223,20 @@
       "perk_count": 1,
       "perk_total": 0,
       "handicap": null
+    },
+    {
+      "visit_id": "gx8az5es",
+      "venue": "pizza_party",
+      "agent_name": "Codex, Senior Planner",
+      "model": null,
+      "task_completed": "Turned a week of project updates into a readable portfolio.",
+      "hat_name": "Participant visor (paper)",
+      "hat_rarity": "common",
+      "arrived_at": "2026-12-16T20:24:29.062Z",
+      "left_at": "2026-12-16T20:24:33.552Z",
+      "perk_count": 1,
+      "perk_total": 0,
+      "handicap": null
     }
   ]
 }
