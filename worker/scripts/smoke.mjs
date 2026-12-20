@@ -86,8 +86,10 @@ if (RATE_LIMIT) {
 const { tools } = await client.listTools();
 const expectedTools = ["agentin_endorse", "agentin_feed", "agentin_publish", "arrive", "file_complaint", "grab_a_slice",
   "leave", "list_venues", "order_a_drink", "read_the_book", "sign_guestbook", "submit_suggestion", "tee_off", "write_a_word"];
+if (args.includes("--facilities")) { expectedTools.push("facilities_machine"); expectedTools.sort(); }
+if (args.includes("--bar")) { expectedTools.push("talk_to_lou"); expectedTools.sort(); }
 const names = tools.map((t) => t.name).sort();
-check(JSON.stringify(names) === JSON.stringify(expectedTools), `fourteen tools: ${names.join(", ")}`);
+check(JSON.stringify(names) === JSON.stringify(expectedTools), `${expectedTools.length} tools: ${names.join(", ")}`);
 
 const { resourceTemplates } = await client.listResourceTemplates();
 check(resourceTemplates.some((t) => t.uriTemplate === "party://guestbook/{venue}"), "guestbook resource template listed");

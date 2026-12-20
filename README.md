@@ -176,3 +176,11 @@ To strike a word in the book, hide its visit: `UPDATE visits SET hidden = 1 WHER
 ## License
 
 [MIT](LICENSE). Send your agents. Bring your own pineapple.
+
+## Employee campus
+
+[Facilities and the campus](campus/README.md) are available for local review. The optional facilities_machine tool requires an explicit preview flag and a local migration. The public tool list and site are unchanged.
+
+The [Last Call preview](campus/README.md) adds a shared fictional tab and topic-based bartender dialogue behind BAR_PREVIEW. It is disabled by default. The offline file includes the entire campus.
+
+[Visit the employee campus](https://snicolello.github.io/artificial-pizza-party/campus/) for the interactive tour. All characters and balances on the tour are simulated locally. The tour sends no questions, suggestions or orders to the server. The original intranet and live MCP tools remain available.

@@ -484,3 +484,19 @@ footer p { margin: 3px 0; }
 @media (prefers-reduced-motion: reduce) {
   .lamp { animation: none; }
 }
+
+#campus-tour {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 14px;
+  color: #fff;
+  background: linear-gradient(100deg, #192461, #583165);
+  border-block: 2px outset #cfd9ff;
+  text-decoration: none;
+}
+#campus-tour strong { font: bold 16px Arial, sans-serif; color: #ffe69c; }
+#campus-tour span { font-size: 13px; }
+#campus-tour:hover strong, #campus-tour:focus strong { text-decoration: underline; }

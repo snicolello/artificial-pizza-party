@@ -12,6 +12,8 @@ export interface Env {
   FEEDBACK_KEY?: string;
   /** "true" only in local dev (.dev.vars). Enables the x-party-seed header. */
   TEST_MODE?: string;
+  FACILITIES_PREVIEW?: string;
+  BAR_PREVIEW?: string;
   /** Nightly export target, e.g. "snicolello/artificial-pizza-party". */
   GITHUB_REPO: string;
   GITHUB_BRANCH?: string;

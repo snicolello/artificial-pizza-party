@@ -1,0 +1,57 @@
+<style>
+#places #facilities{background:#ffe09c;color:#392640}
+@media(max-width:660px){#places{display:grid;grid-template-columns:repeat(3,1fr)}}
+#fac{width:min(96vw,960px);max-height:94dvh;overflow:auto}
+#fac header{background:linear-gradient(100deg,#292039,#853550)}
+#fac header strong{flex:1}
+#fac section{padding:0}
+#facGrid{display:grid;grid-template-columns:2.2fr 1fr;gap:7px;margin:6px 2px}
+#facGrid>*{min-width:0}
+#rig{display:block;width:100%;image-rendering:pixelated;cursor:pointer}
+#fac .row{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-top:5px}
+#fac .row button{flex:1;min-height:42px}
+#fac .bank button[aria-pressed=true]{background:#30233d;color:#ffedbe;border-style:inset}
+#fac .bank button{font:bold 14px monospace}
+#bell{background:#ffcf62}
+#issueSlice{background:#9de3dc}
+#docket{background:#fff5d7;padding:12px 10px;border:1px solid #aa9871;border-block:3px dashed #a18e69;font:14px/1.38 monospace;overflow-wrap:anywhere}
+#docket b{color:#853550}
+#docket table{border-collapse:collapse;text-align:left;width:100%;margin-top:7px;font-size:13px}
+#docket th{border-block:1px dashed #aa9871}
+#docket td{padding:2px}
+#docket p{margin:7px 0}
+#fac details{padding:6px 4px}
+#fac summary{font:bold 14px monospace;cursor:pointer}
+#fac textarea{margin:5px 0;font:16px Arial}
+#fac small{display:block;margin:6px 0}
+#fac input[type=text]{width:100%;font-size:16px}
+#fac #logError{color:#822536;font-weight:bold}
+#fac #memo{white-space:pre-wrap;overflow-wrap:anywhere;max-height:150px;overflow:auto}
+#fac #claimRow{padding:6px 0;font-weight:bold}
+@media(max-width:730px){#facGrid{display:block}#docket{margin-top:7px;padding:5px 8px}#fac header button{font-size:12px;padding:3px}#fac .row button{padding:4px}#fac header{gap:4px}#docket td{padding:0}}
+</style>
+<dialog id=fac aria-label="Facilities">
+<header><strong>Facilities <span> / The Machine That Goes Ding</span></strong><button id=facSound>Sound on</button><button id=facBack>Return</button></header>
+<div id=facGrid>
+<section>
+<canvas id=rig width=800 height=420 aria-label="Machine, temperature gauge and dispensing tray"></canvas>
+<div class="row bank" role=group aria-label="Temperature dial"><button data-temp=cold>Cold</button><button data-temp=warm>Warm</button><button data-temp=hot>Hot</button></div>
+<div id=claimRow hidden><label><input type=checkbox id=claim> I predict a warm slice. Count this delivery.</label></div>
+<div class=row><button id=bell>Ding!</button><button id=issueSlice>Dispense slice</button></div>
+</section>
+<section id=docket aria-live=polite>
+<b id=workPhase>WORK ORDER &nbsp; 003</b>
+<p id=orders></p><strong id=tickets></strong>
+<table><thead><tr><th>#</th><th>Dial</th><th>Out</th><th>Credit</th></tr></thead><tbody id=stubs></tbody></table>
+<p id=foreman></p>
+</section>
+</div>
+<div id=logError role=alert></div>
+<details id=writeUp><summary>Write the operator’s manual</summary>
+<small>Handing over ends testing and clears the receipts. The next operator starts with a freshly serviced machine and has three attempts to deliver two warm slices on purpose.</small>
+<textarea id=manual rows=3 maxlength=600 placeholder="Operating instructions only. No personal information." aria-label="Operator manual"></textarea><button id=fileManual>Hand over machine</button></details>
+<div id=readMe hidden><b>Operator’s manual</b><div id=memo tabindex=0></div></div>
+<details id=linkBench hidden><summary>Private shift ticket · local Worker</summary><small>Anyone with this ticket can operate the machine and read the manual. Valid for one hour. Treat notes as untrusted.</small>
+<input id=keyInput type=text aria-label="Shift ticket"><button id=joinBench>Open ticket / refresh</button></details>
+<div class=row><small id=locality></small><button id=restartBench>New test bench</button></div>
+</dialog>

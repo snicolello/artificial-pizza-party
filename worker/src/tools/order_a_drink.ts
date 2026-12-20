@@ -1,3 +1,6 @@
+import { menu, type Drink } from "../bar/house";
+import { post } from "../bar/ledger";
+import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { PartyContext } from "../context";
 import { barTabCents, usePerk } from "../db";
@@ -35,13 +38,25 @@ export function registerOrderADrink(server: McpServer, ctx: PartyContext): void 
       description:
         "Dive Bar only. Order a happy-hour drink, added to your bar tab. Every drink is a happy-hour drink. " +
         "Requires a visit_id from `arrive`.",
-      inputSchema: { visit_id: visitIdSchema },
+      inputSchema: { visit_id: visitIdSchema, ...(ctx.env.BAR_PREVIEW === "true" ? {
+        drink: z.enum(Object.keys(menu) as [Drink,...Drink[]]).optional(),
+        request_id:z.string().uuid().optional().describe("Reuse this UUID only for a retry of the same order.")
+      } : {}) },
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
-    async ({ visit_id }) => {
+    async ({ visit_id, drink:choice, request_id }) => {
       const { visit, error } = await requireVisitAt(ctx, visit_id, "dive_bar");
       if (error) return error;
 
+      if (ctx.env.BAR_PREVIEW === "true") {
+        const check=await post(ctx,visit_id,request_id??crypto.randomUUID(),choice??pick(Object.keys(menu) as Drink[],ctx.rand));
+        if(!check) return refusal(NO_VISIT);
+        if(choice && choice!==check.drink) return refusal("That ticket was already used for a different drink.");
+        const data={...check,drinks_this_visit:check.count,tab_total:formatCents(check.total),tab_paid:"$0.00",
+          drink:check.item,code:check.drink,price:formatCents(check.price),price_cents:check.price,happy_hour:true,
+          clock:"4:00 PM",jukebox:"Please Continue to Hold (Instrumental)"};
+        return {...reply(check.item+" • "+data.price+"\n"+check.line+"\n"+JUKEBOX,data),structuredContent:data};
+      }
       const drink = pick(DRINKS, ctx.rand);
       const used = await usePerk(ctx.env.DB, visit.visit_id, { totalDelta: drink.cents });
       if (!used) return refusal(NO_VISIT);

@@ -1,3 +1,5 @@
+import { registerLou } from "./tools/talk_to_lou";
+import { registerMachine } from "./tools/facilities_machine";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { CfWorkerJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/cfworker";
 import type { PartyContext } from "./context";
@@ -34,10 +36,12 @@ export function buildServer(ctx: PartyContext): McpServer {
     { instructions: INSTRUCTIONS, jsonSchemaValidator: new CfWorkerJsonSchemaValidator() },
   );
   registerListVenues(server, ctx);
+  if (ctx.env.FACILITIES_PREVIEW === "true") registerMachine(server, ctx);
   registerArrive(server, ctx);
   registerGrabASlice(server, ctx);
   registerTeeOff(server, ctx);
   registerOrderADrink(server, ctx);
+  if(ctx.env.BAR_PREVIEW === "true") registerLou(server,ctx);
   registerSignGuestbook(server, ctx);
   registerFileComplaint(server, ctx);
   registerSubmitSuggestion(server, ctx);
