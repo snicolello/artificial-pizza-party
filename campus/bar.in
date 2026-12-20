@@ -1,0 +1,48 @@
+<style>
+#venue.saloon{width:min(97vw,105vh,1000px);max-height:96dvh}
+.saloon header{background:linear-gradient(105deg,#281637,#752552 80%,#b93665)}
+.saloon #counter{display:none}
+#booth{background:#21182d;padding:8px;color:#ffedcf;display:grid;grid-template-columns:1fr minmax(205px,29%);gap:9px}
+#booth[hidden]{display:none}
+#booth>div{min-width:0}
+#booth .belt{display:flex;align-items:stretch;gap:5px;margin-top:6px;flex-wrap:wrap}
+#booth button,#booth select{font:bold 14px Arial;padding:5px 9px;min-height:40px}
+#booth #orderBar{background:#ffd675;color:#3c1931;flex:1}
+#booth #menuBar{flex:2;min-width:0;max-width:100%}
+#booth .belt button[data-chat]{background:#463352;color:#ffdcb9;border:1px solid #996c87;font:13px monospace;flex:auto;min-height:34px}
+#booth .belt button[data-chat]:hover{background:#77456b}
+#booth #ask{background:#91e7d7;color:#171931}
+#promptBar{min-width:0;flex:1;border:2px inset #b592ad;font:16px Arial;background:#fff4e9;color:#331430;padding:5px}
+#lou{font:bold 15px/1.35 monospace;min-height:4em;overflow-wrap:anywhere}
+#lou b{color:#ff84a1}
+#billBar{padding:11px 10px;background:repeating-linear-gradient(#fff2ce,#fff2ce 20px,#eedfbb 21px);border-block:3px dashed #9b805d;color:#442536;font:14px/1.45 monospace;align-self:stretch}
+#billBar strong{display:block;letter-spacing:1px;color:#7a2840}
+#billBar p{margin:5px 0}
+#dueBar{font:bold 21px monospace;color:#8b1541}
+#booth #printBar{width:100%;margin-top:4px;font: bold 13px monospace;min-height:34px}
+#booth #printBar:disabled{display:none}
+#venue.saloon #wallLabel{margin-top:12px}
+@media(max-width:685px){
+ #venue.saloon{width:98vw}
+ #booth{display:flex;flex-direction:column;padding:6px;gap:6px}
+ #booth button,#booth select{min-height:44px;font-size:14px;padding:4px 6px}
+ #booth .belt button[data-chat]{min-height:40px;font-size:12px;padding:4px}
+ #lou{font-size:14px}
+ #billBar{padding:4px 8px;font-size:13px}
+ #billBar p{margin:0}
+ #billBar strong{float:right;font-size:12px;letter-spacing:0}
+ #billBar #dueBar{font-size:17px}
+ #booth #printBar{width:auto;margin:0 0 0 10px}
+ #booth #menuBar{font-size:16px}
+ #venue.saloon header button{padding:3px 6px}
+}
+</style>
+<section id=booth hidden>
+<div>
+<div id=lou role=status><b>LOU &nbsp;› </b><span id=louSays></span></div>
+<div class=belt><select id=menuBar aria-label="Drink menu"></select><button id=orderBar>Order</button></div>
+<div class=belt><button data-chat=bill>My tab?</button><button data-chat=shift>Off soon?</button><button data-chat=music>Jukebox</button><button data-chat=manager>Manager</button></div>
+<form id=askBar class=belt autocomplete=off><input id=promptBar aria-label="Talk to Lou" maxlength=140 placeholder="Ask Lou about work, HR, golf…" required spellcheck=false><button id=ask>Ask Lou</button></form>
+</div>
+<div id=billBar aria-live=polite><strong id=checkTitle>HAPPY HOUR</strong><p id=lineBar></p><div id=roundsBar></div><b id=dueBar></b><button disabled id=printBar>Question bill</button></div>
+</section>
