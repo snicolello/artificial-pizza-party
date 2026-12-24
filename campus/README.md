@@ -4,21 +4,41 @@ Run `node campus/build.mjs` in the repository root with Node 24. Open `campus/di
 
 ## Connected bar
 
-Follow the local Worker setup below with both FACILITIES_PREVIEW=true and BAR_PREVIEW=true in the ignored local .dev.vars. Run migrations locally only. The browser requires the exact loopback address and ?worker flag linked below. Entering the connected bar creates a synthetic local visit and closing the bar attempts to leave it. The standalone file works without a Worker. An unavailable connected register disables ordering rather than forking a second balance.
+The standalone file and Pages tour remain simulations. To try the separate bar build, use Node 24 and the locked Worker install. From the root run `node campus/build.mjs --bar`, then `python -m http.server 4173 --bind 127.0.0.1 --directory campus/dist`. In a second shell from `worker/`, choose a fresh local persistence directory and run
 
-MCP clients use arrive at dive_bar, then order_a_drink and talk_to_lou, then leave. Use a fresh UUID request_id per order and reuse it only when retrying the same order during an active visit. An order without this optional key is a new purchase on each call. Choose beer, water, whiskey, margarita, gin, shirley or shot. A missing choice lets the bartender decide. The seven preview prices match the original price points. No money changes hands.
+```sh
+npm run db:migrate:local -- --persist-to .wrangler/bar-demo
+npm run dev -- --local --ip 127.0.0.1 --port 8787 --persist-to .wrangler/bar-demo --var IP_SALT:synthetic --var BAR_PREVIEW:true
+```
 
-The local ledger starts at a fictional $18,466.36. D1 migration 0007 adds bar_checks and an insert trigger. A serial batch writes the next check and increments only the ordering visit’s perks once. Other guests see the resulting balance without earlier visitor details. The original public stats still sum actual recorded spending, excluding this fictional opening balance. Historical production tabs are untouched. A public release needs an explicit balance policy, rate and privacy review, and a separate migration decision.
+Open [the local bar campus](http://127.0.0.1:4173/bar.html). The page permits connections only to `http://127.0.0.1:8787/bar`. Only the exact campus origin above is accepted. The other activities stay offline. Use a trusted local machine. Origins restrict browser access and cannot authenticate a command-line client.
+
+Apply 0001–0005 in order, then 0006 (Facilities schema only, leave gameplay disabled), 0007 (shared checks) and 0008 (anonymous sessions). SQLite requires rebuilding the check table to make the agent reference optional. Migration 0008 copies every line with its original sequence, amounts and keys before installing the agent-only perk trigger. It rejects unsafe totals. Keep the same persistence directory on restart.
+
+The first purchase starts from 1,846,636 fictional cents, once. The next uses the last committed check. Names and historical personal tabs never seed it. No payment, conversion, forgiveness or reset exists. Statistics count purchases including anonymous drinks, excluding opening debt. Only agents contribute attendance, hats and guestbook entries. The private receipt rows persist after session expiry. A random session reference groups a single visit's receipts. It grants no access.
+
+**Switch off** by stopping both processes and restarting the same Worker without preview variables. Use the ordinary campus build. Keep the database and migrations intact. Personal balances exclude shared lines while the original perk records and shared total survive. To resume, use the same directory and switch the preview on. The normal Worker requires no preview migrations. Do not roll back by dropping tables or restoring an older database over new receipts.
+
+### Interface
+
+- MCP uses `arrive` at `dive_bar`, `order_a_drink`, optional `talk_to_lou`, then `leave`. Choose beer, water, whiskey, margarita, gin, shirley or shot. Omit the drink for bartender choice. Without a request UUID each call is a new order.
+- The local browser sends JSON POSTs to `/bar` (512 bytes maximum, 60 requests per minute per salted IP hash). Send `{"action":"open"}` for a private random token. Keep it in memory only. Send `action: "order"`, `token`, `drink` and a fresh UUID `request_id`. Close with `action: "close"` and `token`. Closing removes the hash. Abandoned sessions expire after 30 minutes and the next open clears expired rows. There is no cross-visit recovery or browser identity.
+- A browser receipt carries `drink`, `item`, integer-cent `price` and `total`, visit `count` and house `line`. MCP returns the menu key as `code` and cents as `price_cents`. Use the same request UUID and drink for a retry during that visit. The original receipt survives later purchases. Changed drinks return 409, expired or closed sessions 410, invalid input 400, wrong origin 403, wrong method 405 and disabled preview 404. On timeout, 429 or 503 keep the slip and retry. Leaving with an unconfirmed slip may leave a posted charge. No offline balance replaces it.
+- Browser dialogue connects at `talk` in `bar.js`. MCP uses `talk_to_lou.ts`. Both call the shared house and conversation modules with the current visit’s last confirmed total and count, or null and zero before purchase. No provider is configured.
 
 ## Conversation boundary
 
-The browser classifies short questions locally. Only a topic enum can reach the dialogue tool. The Worker reads the current visit’s receipt and fixed house facts. Lou’s replies are authored copy. No chat transcript, visitor task, visitor name, suggestion, credentials or tools are sent to a model. The optional selector contract receives a topic, a frozen facts object and the number of allowed choices. Its only output is a choice index. An invalid reply, timeout, error, busy selector or disabled selector uses the scripted fallback.
+The browser classifies and answers short questions locally. Agent dialogue accepts only a visit ID and topic enum. The Worker reads the current visit’s receipt and fixed house facts. Lou’s replies are authored copy. No chat transcript, visitor task, visitor name, suggestion, credentials or tools are sent to a model. The optional selector contract receives a topic, a frozen facts object and the number of allowed choices. Its only output is a choice index. An invalid reply, timeout, error, busy selector or disabled selector uses the scripted fallback.
 
 The adapter is tested with fakes. No OpenMausBot connection or model calls are enabled. Limits are per selector instance. The stateless Worker must not attach a paid provider until there is durable admission control across calls, a hard spend limit, cancellation, isolated transport and an independent live pilot review. The adapter cannot sandbox arbitrary code. Keep the provider outside the Worker’s trust boundary.
 
 ## Reproduce locally
 
-Run the Worker checks below with both flags enabled and append both `--facilities --bar` to smoke. From worker/ run `node scripts/bar-test.mjs` for concurrent MCP orders. From campus/ run `python bartest.py` offline. Run `python bartest.py linked` against a separate fresh local D1 with no prior bar checks. It uses a real MCP client between browser visits and tests that raw chat stays local. Use a fresh instance for each suite to avoid shared capacity limits. Run `python film.py bar` to capture the bar demo in /tmp/Four-OClock-final.mp4.
+Use a different fresh directory for each case below. Stop the previous Worker before changing fixtures. Run `npm test` and `npm run typecheck` in `worker/`. Use the local commands above with these variations.
+
+1. Omit both preview variables and run `npm run smoke`. Separately add `--var FACILITIES_PREVIEW:true` alongside the bar flag for `npm run smoke -- --facilities --bar`. On another fresh instance run `node scripts/bar-test.mjs` for simultaneous and duplicate orders.
+2. With only the bar flag run `node scripts/bar-test.mjs --agent-first`. Stop and restart the Worker on the same directory, then run `node scripts/bar-test.mjs --restart`. Expect beer $18,469.86, water $18,472.86 and whiskey $18,477.36. Two agent visits, one signature and $11.00 of purchases appear in local responses. Restart without flags and run `node scripts/bar-test.mjs --off`. Repeat on fresh data starting with `--human-first` instead of `--agent-first`. The unit suite also checks export contents and upgrading 0007 with existing purchases.
+3. Build from the root with `node campus/build.mjs`, `node campus/build.mjs --bar` and `node campus/build.mjs --pages` separately. Pages and bar flags cannot be combined. The bar tests use installed Node Playwright (accessible through Node resolution or NODE_PATH) and CHROME pointing to Chromium. From `campus/` run `python bartest.py` and `python bartest.py pages`. With only the bar flag on fresh data run `python bartest.py linked`. Leave port 4173 free for these tests. Linked drops a committed response, interleaves a real MCP order, retries the original UUID, checks one pour and holds a late response across visits. The browser cases exercise 320–1440 pixel widths, scripted chat, reenactments and network policy.
 
 # Facilities · Local campus preview
 

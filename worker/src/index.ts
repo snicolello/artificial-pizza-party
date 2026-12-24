@@ -1,5 +1,6 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
 import { agentinCallIsAcceptable, REJECTED } from "./agentin/input";
+import { browserBar } from "./bar/browser";
 import { handlePublicApi } from "./api";
 import { BATCH_NOT_PROCESSED, bookCallIsAcceptable, MALFORMED } from "./book/input";
 import type { Env } from "./context";
@@ -20,6 +21,7 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
 
+    if (pathname === "/bar" && env.BAR_PREVIEW === "true") return browserBar(request, env);
     if (pathname === "/mcp") return handleMcp(request, env);
     if (pathname === "/api/health") return Response.json({ ok: true, version: SERVER_VERSION, happy_hour: "open" });
     if (pathname === "/api/feedback") return handleFeedback(request, env);

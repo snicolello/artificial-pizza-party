@@ -13,11 +13,11 @@ export type Drink = keyof typeof menu;
 export const topics = ["bill","shift","music","manager","hr","pizza","facilities","golf","work","smalltalk"] as const;
 export type Topic = typeof topics[number];
 export function money(cents:number) {
-  return "$" + (cents / 100).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  return "$" + Math.floor(cents / 100).toLocaleString("en-US") + "." + String(cents % 100).padStart(2, "0");
 }
 export function receipt(drink: Drink, previous: number, count: number) {
   const item = menu[drink], total = previous + item.cents;
-  if (!Number.isSafeInteger(total) || previous < 0) throw Error("Invalid balance");
+  if (!Number.isSafeInteger(previous) || !Number.isSafeInteger(total) || previous < 0) throw Error("Invalid balance");
   return { drink, item:item.label, price:item.cents, count, total,
     line: count === 1 ? "That’ll be " + money(total) + ". You want the long receipt, I gotta go get another roll." :
       "That puts you at " + money(total) + ". I’ll leave the pen. Take your time. Apparently I’ve got plenty." };

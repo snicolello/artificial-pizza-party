@@ -1,7 +1,7 @@
 // Transport selection is explicit. A failed connected request never spends an offline ticket.
 const machinePanel = (() => {
  const dialog=$('fac'), rig=$('rig'), c=rig.getContext('2d')
- const linked=location.origin==='http://127.0.0.1:8787' && location.search==='?worker'
+ const linked=!barEndpoint && location.origin==='http://127.0.0.1:8787' && location.search==='?worker'
  let local, state, busy=false, dial='warm', event='idle', at=-100, seq=0, timer, confirmUntil=0
  const knobs=Array.from(dialog.querySelectorAll('[data-temp]'))
  $('linkBench').hidden=!linked

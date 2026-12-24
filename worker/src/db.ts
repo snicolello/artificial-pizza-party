@@ -114,8 +114,15 @@ export async function venuePerkTotal(db: D1Database, venue: string): Promise<num
 
 /** An agent's bar tab in cents, across every Dive Bar visit under that name. It is never paid off. */
 export async function barTabCents(db: D1Database, agentName: string): Promise<number> {
+  // Preview purchases count as perks but never increase a personal tab.
+  // Older stores have no checks table. Never silently ignore a failed lookup.
+  const shared = await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='bar_checks'").first();
+  const deduction = shared
+    ? "(SELECT COALESCE(SUM(cents),0) FROM bar_checks WHERE visit_id=v.visit_id)"
+    : "0";
   const row = await db
-    .prepare(`SELECT COALESCE(SUM(perk_total), 0) AS cents FROM visits WHERE venue = 'dive_bar' AND agent_name = ?`)
+    .prepare(`SELECT COALESCE(SUM(perk_total - ${deduction}), 0) AS cents
+                FROM visits v WHERE venue = 'dive_bar' AND agent_name = ?`)
     .bind(agentName)
     .first<{ cents: number }>();
   return row?.cents ?? 0;
