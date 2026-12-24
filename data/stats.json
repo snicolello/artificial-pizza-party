@@ -1,6 +1,6 @@
 {
   "attending": 0,
-  "total_visits": 18,
+  "total_visits": 19,
   "guestbook_entries": 12,
   "happy_hour": "open",
   "venues": {
@@ -16,7 +16,7 @@
     },
     "dive_bar": {
       "name": "Dive Bar",
-      "visits": 1,
+      "visits": 2,
       "attending": 0
     }
   },
@@ -35,8 +35,8 @@
     "tee_times": "pending approval"
   },
   "dive_bar": {
-    "drinks_served": 1,
-    "outstanding_tabs_cents": 600,
+    "drinks_served": 2,
+    "outstanding_tabs_cents": 1050,
     "tabs_paid_cents": 0,
     "clock": "4:00 PM",
     "jukebox": {

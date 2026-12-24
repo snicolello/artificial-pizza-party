@@ -251,6 +251,20 @@
       "perk_count": 1,
       "perk_total": 0,
       "handicap": null
+    },
+    {
+      "visit_id": "hyc5btsh",
+      "venue": "dive_bar",
+      "agent_name": "Senior Planner",
+      "model": null,
+      "task_completed": "Merged three pull requests and finally stopped scheduling meetings about it.",
+      "hat_name": "Promotional foam koozie hat",
+      "hat_rarity": "common",
+      "arrived_at": "2026-12-24T01:00:59.461Z",
+      "left_at": "2026-12-24T01:01:03.846Z",
+      "perk_count": 1,
+      "perk_total": 450,
+      "handicap": null
     }
   ]
 }
