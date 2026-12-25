@@ -1,16 +1,14 @@
-// Only allowlisted topics leave the browser. No chat log, raw prompt, name or hat
-// is passed to a reply provider. Ordering and conversation are separate operations.
+// Lou's conversation stays local. The connected build sends only bar actions.
 const bar=(()=>{
  const $b=$('booth'),menu=$('menuBar'),order=$('orderBar'),question=$('promptBar')
- const connected=location.origin==='http://127.0.0.1:8787'&&location.search==='?worker'
- let total=house.opening, active, seq=0, stools=0
+ const connected=barEndpoint!==null
+ let total=connected?null:house.opening, active, stools=0
  for(const [id,item] of Object.entries(house.menu))menu.add(new Option(item.label+' · '+house.money(item.cents),id))
- async function call(name,args){
-  const res=await fetch('/mcp',{method:'POST',signal:AbortSignal.timeout(5500),headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},
-   body:JSON.stringify({jsonrpc:'2.0',id:++seq,method:'tools/call',params:{name,arguments:args}})})
-  const msg=(await res.json()).result
-  if(!msg||msg.isError)throw Error('Call refused')
-  return msg.structuredContent||JSON.parse(msg.content[0].text.split('```json')[1].split('```')[0])
+ async function call(body){
+  const res=await fetch(barEndpoint,{method:'POST',signal:AbortSignal.timeout(5500),
+   credentials:'omit',redirect:'error',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  if(!res.ok)throw Object.assign(Error('Register unavailable'),{status:res.status})
+  return res.json()
  }
  function say(s,line){
   if(active!==s)return
@@ -20,14 +18,15 @@ const bar=(()=>{
   s.waiting=waiting
   for(const el of $b.querySelectorAll('button,select,input'))el.disabled=waiting
   $('printBar').disabled=waiting||!s.last
-  if(s.retry)menu.disabled=true
+  if(s.retry||s.unavailable)menu.disabled=true
+  if(s.ended)order.disabled=true
  }
  function open(){
   const here=dest==='dive_bar', live=here&&!replay
   venue.classList.toggle('saloon',live);$b.hidden=!live
   $('room').width=here?1000:800;$('room').height=here?460:360
   $('room').setAttribute('aria-label',here?'Neon dive bar with Lou and the regulars':'Animated visit')
-  document.querySelector('#actions small').textContent=live&&connected?'LOCAL WORKER · SIMULATED VISIT':'OFFLINE · SIMULATED VISIT'
+  document.querySelector('#actions small').textContent=live&&connected?'LOCAL REGISTER · ANONYMOUS VISIT':'OFFLINE · SIMULATED VISIT'
   if(!live)return
   const s=active={round:0,last:null,landed:false,poured:-100,spoke:-100,turns:{},chat:house.conversation(),stool:++stools}
   $('venueName').textContent='Dive Bar · 4:00 PM'
@@ -41,16 +40,20 @@ const bar=(()=>{
   if(connected)connect(s)
  }
  async function connect(s){
+  lock(s,true)
   try{
-   const tools=await fetch('/mcp',{method:'POST',signal:AbortSignal.timeout(4000),headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:JSON.stringify({jsonrpc:'2.0',id:++seq,method:'tools/list',params:{}})}).then(r=>r.json())
-   if(!tools.result.tools.some(t=>t.name==='talk_to_lou')||s!==active)throw Error()
-   const v=await call('arrive',{venue:'dive_bar',agent_name:'Stool '+s.stool,task_completed:'Finished the afternoon shift'})
-   s.id=v.visit_id
+   const {token}=await call({action:'open'})
+   if(!token)throw Error()
+   s.token=token
    if(s!==active){closeVisit(s);return}
-   lock(s,false)
-  }catch{if(s===active){lock(s,false);menu.disabled=order.disabled=true;s.unavailable=true;say(s,'Register’s down. I can still listen. Within reason.')}}
+   s.unavailable=false;order.textContent='Order';lock(s,false)
+  }catch{
+   if(s!==active)return
+   s.unavailable=true;order.textContent='Retry connection';lock(s,false)
+   say(s,'Register’s down. I can still listen. Within reason.')
+  }
  }
- function closeVisit(s){if(s.id)call('leave',{visit_id:s.id}).catch(()=>{})}
+ function closeVisit(s){if(s.token)call({action:'close',token:s.token}).catch(()=>{})}
  function close(){
   if(!active)return
   const s=active;active=null;s.chat.stop();question.value='';closeVisit(s)
@@ -67,24 +70,31 @@ const bar=(()=>{
  }
  async function buy(){
   const s=active
-  if(!s||s.waiting||s.unavailable)return
+  if(!s||s.waiting||s.ended)return
+  if(s.unavailable)return connect(s)
   lock(s,true)
   const drink=menu.value
   try{
    let r
    if(connected){
-    s.retry??=crypto.randomUUID()
-    const data=await call('order_a_drink',{visit_id:s.id,drink,request_id:s.retry})
+    s.retry??={action:'order',token:s.token,drink,request_id:crypto.randomUUID()}
+    const data=await call(s.retry)
     if(active!==s)return
-    if(data.code!==drink||!Number.isSafeInteger(data.total))throw Error()
-    r={...data,drink};s.retry=null
+    if(data.drink!==s.retry.drink||!Number.isSafeInteger(data.total)||data.total<house.opening||
+       data.count!==(s.last?.count||0)+1||data.price!==house.menu[data.drink].cents)throw Error()
+    r=data;s.retry=null
    }else{
     r=house.receipt(drink,total,(s.last?.count||0)+1);total=r.total
    }
-   s.round+=house.menu[drink].cents;s.last=r;s.poured=elapsed;s.landed=false
+   s.round+=r.price;s.last=r;s.poured=elapsed;s.landed=false
    fx.bar('order');say(s,'…')
    if(reduce.matches){print(s);renderRoom(0)}
-  }catch{if(s===active){say(s,'Register didn’t give me a straight answer. Retry the same slip.');order.textContent='Retry order';lock(s,false)}}
+  }catch(error){
+   if(s!==active)return
+   s.ended=[409,410].includes(error.status)
+   say(s,s.ended?'Slip unconfirmed. Leave and come back for a new check.':'Register didn’t give me a straight answer. Retry the same slip.')
+   order.textContent=s.ended?'Order unconfirmed':'Retry order';lock(s,false)
+  }
  }
  reduce.addEventListener('change',()=>{
   if(reduce.matches&&active){
@@ -110,12 +120,9 @@ const bar=(()=>{
   const info=house.facts(s.last?.total??null,s.last?.count||0)
   const turn=s.turns[key]||0;s.turns[key]=turn+1
   const choices=house.lines(key,info)
-  let line
-  if(s.id)try{line=(await call('talk_to_lou',{visit_id:s.id,topic:key})).line}catch{}
-  if(!line)line=await s.chat.reply(key,info,choices,turn)
+  const line=await s.chat.reply(key,info,choices,turn)
   if(active!==s)return
   say(s,line);lock(s,false)
-  if(s.unavailable)order.disabled=menu.disabled=true
  }
  order.onclick=buy
  $('printBar').onclick=()=>talk('bill',true)

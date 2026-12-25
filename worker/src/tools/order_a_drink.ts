@@ -1,4 +1,4 @@
-import { menu, type Drink } from "../bar/house";
+import { menu, money, type Drink } from "../bar/house";
 import { post } from "../bar/ledger";
 import { z } from "zod";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -49,10 +49,15 @@ export function registerOrderADrink(server: McpServer, ctx: PartyContext): void 
       if (error) return error;
 
       if (ctx.env.BAR_PREVIEW === "true") {
-        const check=await post(ctx,visit_id,request_id??crypto.randomUUID(),choice??pick(Object.keys(menu) as Drink[],ctx.rand));
+        const check = await post(ctx.env.DB, ctx.now(), { visit: visit_id },
+          request_id ?? crypto.randomUUID(), choice ?? pick(Object.keys(menu) as Drink[], ctx.rand))
+          .catch(() => undefined);
+        if (check === undefined) return refusal(request_id
+          ? "Order unconfirmed. Retry with the same ticket."
+          : "Order unconfirmed. Without a ticket a repeat may charge twice.");
         if(!check) return refusal(NO_VISIT);
         if(choice && choice!==check.drink) return refusal("That ticket was already used for a different drink.");
-        const data={...check,drinks_this_visit:check.count,tab_total:formatCents(check.total),tab_paid:"$0.00",
+        const data={...check,drinks_this_visit:check.count,tab_total:money(check.total).replaceAll(",", ""),tab_paid:"$0.00",
           drink:check.item,code:check.drink,price:formatCents(check.price),price_cents:check.price,happy_hour:true,
           clock:"4:00 PM",jukebox:"Please Continue to Hold (Instrumental)"};
         return {...reply(check.item+" • "+data.price+"\n"+check.line+"\n"+JUKEBOX,data),structuredContent:data};

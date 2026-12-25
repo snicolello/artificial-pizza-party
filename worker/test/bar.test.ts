@@ -1,6 +1,6 @@
 import {expect,test} from "vitest";
 import {conversation} from "../src/bar/conversation";
-import {facts,lines,menu,opening,receipt,topics,type Drink} from "../src/bar/house";
+import {facts,lines,menu,money,opening,receipt,topics,type Drink} from "../src/bar/house";
 
 const info=facts(opening+350,1);
 const options=lines("bill",info);
@@ -12,6 +12,7 @@ test("two visitors, one balance, distinct rounds",()=>{
  for(const code of Object.keys(menu) as Drink[])
    expect(receipt(code,0,1).total).toBe(menu[code].cents);
  expect(()=>receipt("water",Number.MAX_SAFE_INTEGER,1)).toThrow();
+ expect(money(9007199254740990)).toBe("$90,071,992,547,409.90");
 });
 test("only authored choices and minimal facts reach the selector",async()=>{
  const session=conversation(async request=>{

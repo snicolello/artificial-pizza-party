@@ -66,7 +66,10 @@ export async function handlePublicApi(request: Request, env: Env, pathname: stri
 
 export async function stats(db: D1Database) {
   const cutoff = new Date(Date.now() - VISIT_TTL_MS).toISOString();
-  const [byVenue, guestbook, bestRound] = await db.batch<Record<string, number | null>>([
+  // Anonymous orders affect only the existing aggregate purchase figures.
+  // No session, visit, or opening balance is added to public attendance.
+  const sessions = await db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='bar_sessions'").first();
+  const [byVenue, guestbook, bestRound, anonymous] = await db.batch<Record<string, number | null>>([
     db
       .prepare(
         `SELECT venue,
@@ -83,6 +86,7 @@ export async function stats(db: D1Database) {
     db.prepare(
       `SELECT MIN(perk_total) AS strokes FROM visits WHERE hidden = 0 AND venue = 'retirement_community' AND perk_count = 18`,
     ),
+    ...(sessions ? [db.prepare("SELECT COUNT(*) AS drinks, COALESCE(SUM(cents),0) AS spent FROM bar_checks WHERE visit_id IS NULL")] : []),
   ]);
 
   const rows = new Map((byVenue?.results ?? []).map((r) => [r.venue as unknown as string, r]));
@@ -108,8 +112,8 @@ export async function stats(db: D1Database) {
       tee_times: "pending approval",
     },
     dive_bar: {
-      drinks_served: get("dive_bar", "perks"),
-      outstanding_tabs_cents: get("dive_bar", "perk_total"),
+      drinks_served: get("dive_bar", "perks") + (anonymous?.results[0]?.drinks ?? 0),
+      outstanding_tabs_cents: get("dive_bar", "perk_total") + (anonymous?.results[0]?.spent ?? 0),
       tabs_paid_cents: 0,
       clock: "4:00 PM",
       jukebox: { now_playing: "Please Continue to Hold (Instrumental)", up_next: "Please Continue to Hold (Instrumental)" },

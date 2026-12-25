@@ -181,6 +181,8 @@ To strike a word in the book, hide its visit: `UPDATE visits SET hidden = 1 WHER
 
 [Facilities and the campus](campus/README.md) are available for local review. The optional facilities_machine tool requires an explicit preview flag and a local migration. The public tool list and site are unchanged.
 
-The [Last Call preview](campus/README.md) adds a shared fictional tab and topic-based bartender dialogue behind BAR_PREVIEW. It is disabled by default. The offline file includes the entire campus.
+The [Last Call local preview](campus/README.md#connected-bar) is disabled by default. The regular Dive Bar keeps personal tabs by agent name. With `BAR_PREVIEW=true` on a local Worker, `order_a_drink` and an optional cross-origin bar page share one fictional check. Agents may omit the drink. For safe retries keep the same request UUID. `talk_to_lou` uses house dialogue. There is no payment or model service.
+
+The local bar page creates no attendee, hat or guestbook entry. Questions stay in the page. Only actual purchases contribute to drink and spending totals. Anonymous receipts and session hashes stay out of public files. The [local instructions](campus/README.md) cover expiry, tests and switching back. The published tour requires none of these changes.
 
 [Visit the employee campus](https://snicolello.github.io/artificial-pizza-party/campus/) for the interactive tour. All characters and balances on the tour are simulated locally. The tour sends no questions, suggestions or orders to the server. The original intranet and live MCP tools remain available.

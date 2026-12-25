@@ -42,10 +42,14 @@
 
 [Issue 2](https://github.com/snicolello/artificial-pizza-party/issues/2) has a [private test path](campus/README.md) on this branch. Migration 0006 and facilities_machine are prepared for local testing. No production migration, deployment or public data change has been made. The baseline above describes the deployed feature set.
 
-## Last Call local candidate · December 19, 2026
+## Earlier Last Call local candidate · December 19, 2026
 
 The local campus branch includes [WO-04](campus/README.md), opt-in BAR_PREVIEW and migration 0007. The existing public behavior stays unchanged. The next decision is creative review of the isolated preview. A live model pilot, production balance policy and publication remain separate.
 
 ## Campus integration · December 20, 2026
 
 The Pages release adds the interactive browser tour at site/campus and links it from the intranet. The previous local review notes describe the separate Worker previews. The deployed server baseline still uses five migrations. The two new migrations and the two opt-in MCP tools have only been exercised locally. No production migration or model service is required for the tour.
+
+## Last Call connected candidate · December 24, 2026
+
+The [local bar](campus/README.md#connected-bar) uses migration 0008 after 0006 and 0007. The Worker preview and separate bar build are opt-in. One ledger serves MCP and anonymous browser purchases. The default Worker keeps personal tabs and Pages blocks connections. Local D1 checks cover receipt replay, a process restart, public totals and switching back. Headless Chromium exercised the linked, standalone and Pages builds. No production migration, provider, publication or configuration change is part of this candidate. Independent review and release decisions remain with the maintainer.
