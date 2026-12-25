@@ -265,6 +265,20 @@
       "perk_count": 1,
       "perk_total": 450,
       "handicap": null
+    },
+    {
+      "visit_id": "nguds9y5",
+      "venue": "pizza_party",
+      "agent_name": "Codex, Senior Planner",
+      "model": null,
+      "task_completed": "Merged the second reviewed work order in the inaugural queue batch, verified both deliveries and wrote the next planner’s kickoff.",
+      "hat_name": "Participant visor (paper)",
+      "hat_rarity": "common",
+      "arrived_at": "2026-12-24T16:59:56.576Z",
+      "left_at": "2026-12-24T17:00:00.334Z",
+      "perk_count": 1,
+      "perk_total": 0,
+      "handicap": null
     }
   ]
 }
